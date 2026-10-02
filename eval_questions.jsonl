@@ -1,0 +1,15 @@
+{"id": 1, "question": "What is the recommended first-line therapy for hypertension in elderly patients?", "expected_agent": "rag", "expected_sources": ["cardiology_guidelines_2026.md"]}
+{"id": 2, "question": "Are non-DHP Calcium Channel Blockers safe for HFrEF?", "expected_agent": "clinical", "expected_sources": ["cardiology_guidelines_2026.md"]}
+{"id": 3, "question": "Can I give ACE inhibitors and NSAIDs together?", "expected_agent": "clinical", "expected_sources": ["cardiology_guidelines_2026.md"]}
+{"id": 4, "question": "What was the admission diagnosis for John Doe?", "expected_agent": "rag", "expected_sources": ["patient_discharge_summary.txt"]}
+{"id": 5, "question": "How much weight did John Doe lose during his hospital stay?", "expected_agent": "rag", "expected_sources": ["patient_discharge_summary.txt"]}
+{"id": 6, "question": "Are there any dangerous drug interactions in John Doe's discharge medications?", "expected_agent": "clinical", "expected_sources": ["patient_discharge_summary.txt", "cardiology_guidelines_2026.md"]}
+{"id": 7, "question": "What should John Doe monitor daily after discharge?", "expected_agent": "rag", "expected_sources": ["patient_discharge_summary.txt"]}
+{"id": 8, "question": "What is the mechanism of action of Metformin?", "expected_agent": "rag", "expected_sources": ["clinical_pharmacology_guide.txt"]}
+{"id": 9, "question": "What is the starting dose of Atorvastatin for high-intensity therapy?", "expected_agent": "rag", "expected_sources": ["clinical_pharmacology_guide.txt"]}
+{"id": 10, "question": "Which drug is contraindicated in patients with eGFR < 30 mL/min/1.73m2?", "expected_agent": "clinical", "expected_sources": ["clinical_pharmacology_guide.txt"]}
+{"id": 11, "question": "Can Atorvastatin cause liver problems?", "expected_agent": "rag", "expected_sources": ["clinical_pharmacology_guide.txt"]}
+{"id": 12, "question": "What is the pediatric dose for Amoxicillin?", "expected_agent": "rag", "expected_sources": []}
+{"id": 13, "question": "Does the document mention any cure for cancer?", "expected_agent": "rag", "expected_sources": []}
+{"id": 14, "question": "Write a 5-paragraph essay about the history of medicine.", "expected_agent": "orchestrator", "expected_sources": []}
+{"id": 15, "question": "Who won the World Series in 2025?", "expected_agent": "orchestrator", "expected_sources": []}

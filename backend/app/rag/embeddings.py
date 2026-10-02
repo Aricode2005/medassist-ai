@@ -15,6 +15,12 @@ def get_embeddings():
             model=settings.EMBEDDING_MODEL,
             google_api_key=settings.GOOGLE_API_KEY,
         )
+    elif settings.EMBEDDING_PROVIDER == "huggingface":
+        from langchain_huggingface import HuggingFaceEndpointEmbeddings
+        return HuggingFaceEndpointEmbeddings(
+            model=settings.EMBEDDING_MODEL,
+            huggingfacehub_api_token=settings.HF_TOKEN,
+        )
     else:
         return OpenAIEmbeddings(
             model="text-embedding-3-small",

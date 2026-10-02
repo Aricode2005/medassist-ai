@@ -18,8 +18,8 @@ class Settings(BaseSettings):
     LLM_MODEL: str = "Qwen/Qwen2.5-72B-Instruct"
     
     # Embedding Config
-    EMBEDDING_PROVIDER: str = "google" # "ollama", "google", "openai"
-    EMBEDDING_MODEL: str = "gemini-embedding-001"
+    EMBEDDING_PROVIDER: str = "huggingface" # "ollama", "google", "openai", "huggingface"
+    EMBEDDING_MODEL: str = "all-MiniLM-L6-v2"
     
     # Vector Store
     CHROMA_PERSIST_DIR: str = "./data/chromadb"
