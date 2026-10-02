@@ -62,39 +62,40 @@ async def evaluate():
     routing_acc = (correct_routing / total_q) * 100
     print(f"[OK] Routing Accuracy: {correct_routing}/{total_q} ({routing_acc:.1f}%)\n")
     
-    # 2. Retrieval Evaluation (Hit@4)
-    print("--- 2. Evaluating ChromaDB RAG Retrieval (Hit@4) ---")
+    # 2. Retrieval Evaluation (Hit@1)
+    print("--- 2. Evaluating ChromaDB RAG Retrieval (Hit@1) ---")
     retrieval_questions = [q for q in questions if q["expected_sources"]]
     total_retrieval = len(retrieval_questions)
-    hit_at_4 = 0
+    hit_at_1 = 0
     
     for q in retrieval_questions:
         try:
             results = retrieve_relevant_documents(q["question"])
-            # results is a list of dicts: [{"document": doc, "score": score}, ...]
-            # or tuples depending on what retrieve_relevant_documents returns! 
-            # Let's handle both just in case.
+            
             retrieved_sources = []
             for item in results:
                 doc = item["document"] if isinstance(item, dict) else (item[0] if isinstance(item, tuple) else item)
                 retrieved_sources.append(doc.metadata.get("source", "").split("\\")[-1].split("/")[-1])
             
-            hit = any(expected in retrieved_sources for expected in q["expected_sources"])
+            # Check ONLY the first retrieved document for Hit@1
+            top_source = retrieved_sources[0] if retrieved_sources else None
+            hit = top_source in q["expected_sources"]
+            
             if hit:
-                hit_at_4 += 1
+                hit_at_1 += 1
             else:
-                print(f"[FAIL] Retrieval miss for Q{q['id']}: Expected {q['expected_sources']}, Retrieved {retrieved_sources}")
+                print(f"[FAIL] Retrieval miss for Q{q['id']}: Expected {q['expected_sources']}, Retrieved Top1: {top_source}")
         except Exception as e:
             print(f"Error on Q{q['id']}: {e}")
             
-    hit_rate = (hit_at_4 / total_retrieval) * 100 if total_retrieval > 0 else 0
-    print(f"[OK] Retrieval Hit@4: {hit_at_4}/{total_retrieval} ({hit_rate:.1f}%)\n")
+    hit_rate = (hit_at_1 / total_retrieval) * 100 if total_retrieval > 0 else 0
+    print(f"[OK] Retrieval Hit@1: {hit_at_1}/{total_retrieval} ({hit_rate:.1f}%)\n")
     
     # 3. Print Final Report
     print("============== EVALUATION REPORT ==============")
     print(f"Total Documents Indexed: {len(docs_to_ingest)}")
     print(f"Orchestrator Routing Accuracy: {routing_acc:.1f}%")
-    print(f"RAG Retrieval Hit@4 Rate: {hit_rate:.1f}%")
+    print(f"RAG Retrieval Hit@1 Rate: {hit_rate:.1f}%")
     print("===============================================")
     print("\nCopy these stats directly into your resume!")
 
