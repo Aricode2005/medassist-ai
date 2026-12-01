@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     LLM_PROVIDER: str = "huggingface"  # "ollama", "groq", "openai", "google", or "huggingface"
     LLM_MODEL: str = "Qwen/Qwen2.5-72B-Instruct"
     
+    # Router Config
+    ROUTER_PROVIDER: str = "groq"
+    ROUTER_MODEL: str = "llama-3.1-8b-instant"
+    
     # Embedding Config
     EMBEDDING_PROVIDER: str = "huggingface" # "ollama", "google", "openai", "huggingface"
     EMBEDDING_MODEL: str = "all-MiniLM-L6-v2"
@@ -41,6 +45,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
+        extra = "ignore"
 
 settings = Settings()
 
