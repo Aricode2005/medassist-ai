@@ -32,3 +32,6 @@ frontend/dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# Eval routing caches (written by run_evals.py)
+*.jsonl.cache

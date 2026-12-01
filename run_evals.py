@@ -10,7 +10,7 @@ load_dotenv(os.path.join(os.getcwd(), 'backend', '.env'))
 sys.path.append(os.path.join(os.getcwd(), 'backend'))
 
 from app.rag.retriever import retrieve_relevant_documents
-from app.agents.clinical_agent import is_clinical_query
+from app.agents.orchestrator import route_query
 from app.agents.ingestion_agent import process_document
 
 async def evaluate():
@@ -32,35 +32,54 @@ async def evaluate():
             pass # Already ingested or error
     print()
     
-    questions = []
-    with open('eval_questions.jsonl', 'r') as f:
-        for line in f:
-            if line.strip():
-                questions.append(json.loads(line))
+    # Helper to load and run eval on a specific set
+    async def run_routing_eval(file_path):
+        questions = []
+        with open(file_path, 'r') as f:
+            for line in f:
+                if line.strip():
+                    questions.append(json.loads(line))
+        
+        # Load cache
+        cache_file = file_path + ".cache"
+        cache = {}
+        if os.path.exists(cache_file):
+            with open(cache_file, 'r') as f:
+                cache = json.load(f)
+                    
+        total_q = len(questions)
+        correct_routing = 0
+        for q in questions:
+            q_id = str(q["id"])
+            try:
+                if q_id in cache:
+                    predicted = cache[q_id]
+                else:
+                    predicted = await route_query(q["question"])
+                    cache[q_id] = predicted
+                    with open(cache_file, 'w') as f:
+                        json.dump(cache, f)
+                        
+                expected = q["expected_agent"]
+                if predicted == expected:
+                    correct_routing += 1
+                else:
+                    print(f"[FAIL] Q: '{q['question']}' | Expected: {expected} | Got: {predicted}")
+            except Exception as e:
+                print(f"[ERROR] Routing error: {e}")
                 
-    total_q = len(questions)
+        acc = (correct_routing / total_q) * 100
+        print(f"[OK] {file_path} Routing Accuracy: {correct_routing}/{total_q} ({acc:.1f}%)\n")
+        return acc, questions
+        
+    print("--- 1. Evaluating Orchestrator Agent Routing (Original Set) ---")
+    acc_orig, orig_questions = await run_routing_eval('eval_questions.jsonl')
     
-    # 1. Routing Evaluation
-    print("--- 1. Evaluating Orchestrator Agent Routing ---")
-    correct_routing = 0
-    for q in questions:
-        try:
-            is_clin = is_clinical_query(q["question"])
-            predicted = "clinical" if is_clin else "rag"
-            
-            # Note: For our testing we can map orchestrator/general to rag since they are the fallback
-            expected = q["expected_agent"]
-            if expected == "orchestrator": expected = "rag"
-            
-            if predicted == expected:
-                correct_routing += 1
-            else:
-                print(f"[FAIL] Routing mismatch for Q{q['id']}: Expected {expected}, got {predicted}")
-        except Exception as e:
-            print(f"[ERROR] Routing error: {e}")
-            
-    routing_acc = (correct_routing / total_q) * 100
-    print(f"[OK] Routing Accuracy: {correct_routing}/{total_q} ({routing_acc:.1f}%)\n")
+    print("--- 1b. Evaluating Orchestrator Agent Routing (Held-out Set) ---")
+    acc_heldout, heldout_questions = await run_routing_eval('held_out_questions.jsonl')
+    
+    # Use original questions for retrieval eval just to keep output same
+    questions = orig_questions
     
     # 2. Retrieval Evaluation (Hit@1)
     print("--- 2. Evaluating ChromaDB RAG Retrieval (Hit@1) ---")
@@ -94,7 +113,8 @@ async def evaluate():
     # 3. Print Final Report
     print("============== EVALUATION REPORT ==============")
     print(f"Total Documents Indexed: {len(docs_to_ingest)}")
-    print(f"Orchestrator Routing Accuracy: {routing_acc:.1f}%")
+    print(f"Orchestrator Routing Accuracy (Original): {acc_orig:.1f}%")
+    print(f"Orchestrator Routing Accuracy (Held-Out): {acc_heldout:.1f}%")
     print(f"RAG Retrieval Hit@1 Rate: {hit_rate:.1f}%")
     print("===============================================")
     print("\nCopy these stats directly into your resume!")

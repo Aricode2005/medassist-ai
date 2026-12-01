@@ -1,0 +1,8 @@
+{"id": 16, "question": "What is the recommended maximum daily dose of Metformin for adults?", "expected_agent": "rag", "expected_sources": ["clinical_pharmacology_guide.txt"]}
+{"id": 17, "question": "Can I prescribe Metformin to a patient with an eGFR of 25 mL/min?", "expected_agent": "clinical", "expected_sources": ["clinical_pharmacology_guide.txt"]}
+{"id": 18, "question": "What was John Doe's blood glucose level on admission?", "expected_agent": "rag", "expected_sources": ["patient_discharge_summary.txt"]}
+{"id": 19, "question": "Does John Doe have any medications that interact with his kidney disease?", "expected_agent": "clinical", "expected_sources": ["patient_discharge_summary.txt", "cardiology_guidelines_2026.md"]}
+{"id": 20, "question": "How often should HbA1c be monitored according to the guidelines?", "expected_agent": "rag", "expected_sources": ["clinical_pharmacology_guide.txt"]}
+{"id": 21, "question": "Is it safe to give John Doe ibuprofen considering his medical history?", "expected_agent": "clinical", "expected_sources": ["patient_discharge_summary.txt", "cardiology_guidelines_2026.md"]}
+{"id": 22, "question": "What is the target blood pressure for patients with diabetes?", "expected_agent": "rag", "expected_sources": ["clinical_pharmacology_guide.txt"]}
+{"id": 23, "question": "A patient with HFrEF and asthma needs a beta blocker. What do the guidelines recommend?", "expected_agent": "clinical", "expected_sources": ["cardiology_guidelines_2026.md"]}
